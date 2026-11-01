@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="style.css?v=calendar_v3">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
   <link rel="stylesheet" href="memo-title.css">
+  <link rel="stylesheet" href="fitness.css?v=1">
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
   <link rel="manifest" href="/manifest.json">
@@ -63,6 +64,11 @@
         <button id="start-voice-button" class="startup-option hidden">
           <span class="option-label">🎙️ Coral-Voice AI</span>
           <span class="option-desc">会議を文字起こし・議事録作成</span>
+        </button>
+        <!-- Seated Fit Button (座ったまま運動モード) -->
+        <button id="start-fitness-button" class="startup-option">
+          <span class="option-label">🪑 Seated Fit</span>
+          <span class="option-desc">座ったままできる運動＆タイマー</span>
         </button>
       </div>
     </div>
@@ -317,6 +323,48 @@
         <input type="password" id="vault-master-password-input" placeholder="Master Password">
         <button id="vault-unlock-button" class="primary">解除</button>
         <button id="vault-lock-back-startup-button" class="secondary vault-lock-back-button">← スタートに戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Seated Fit Container (座ったまま運動モード) ===== -->
+  <div id="fitness-container" class="hidden">
+    <div class="fit-header">
+      <h1 class="fit-title">🪑 Seated Fit</h1>
+      <button id="fitness-back-startup-button" class="fit-btn fit-btn-secondary">スタートに戻る</button>
+    </div>
+    <div class="fit-tabs" role="tablist">
+      <button class="fit-tab active" data-pattern="A" role="tab">💼 パターンA<br><small>仕事中（バレない版）</small></button>
+      <button class="fit-tab" data-pattern="B" role="tab">🏠 パターンB<br><small>自宅（5分・しっかり版）</small></button>
+    </div>
+    <div id="fitness-pattern-body"></div>
+  </div>
+
+  <!-- Seated Fit Timer Overlay -->
+  <div id="fitness-timer-overlay" class="hidden">
+    <div class="fit-timer-card">
+      <div class="fit-timer-top">
+        <span id="fit-timer-progress-text">1 / 1</span>
+        <button id="fit-timer-sound" class="fit-icon-btn" title="音のON/OFF">🔔</button>
+      </div>
+      <h2 id="fit-timer-exercise">種目名</h2>
+      <p id="fit-timer-step" class="fit-timer-step">準備</p>
+      <div class="fit-timer-ring">
+        <svg viewBox="0 0 120 120">
+          <circle class="fit-ring-bg" cx="60" cy="60" r="52"></circle>
+          <circle id="fit-ring-fg" class="fit-ring-fg" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="fit-timer-center">
+          <div id="fit-timer-count" class="fit-timer-count">0</div>
+          <div id="fit-timer-rep" class="fit-timer-rep"></div>
+        </div>
+      </div>
+      <p id="fit-timer-hint" class="fit-timer-hint"></p>
+      <p id="fit-timer-next" class="fit-timer-next"></p>
+      <div class="fit-timer-actions">
+        <button id="fit-timer-pause" class="fit-btn">⏸ 一時停止</button>
+        <button id="fit-timer-skip" class="fit-btn fit-btn-secondary">⏭ スキップ</button>
+        <button id="fit-timer-stop" class="fit-btn fit-btn-danger">✕ 終了</button>
       </div>
     </div>
   </div>
@@ -1380,6 +1428,7 @@
   </button>
 
   <script type="module" src="./main.js?v=calendar_v3"></script>
+  <script src="./fitness.js?v=1"></script>
 
 </body>
 

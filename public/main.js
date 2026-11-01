@@ -668,6 +668,8 @@ function showStartupScreen() {
   if (databaseContainer) databaseContainer.classList.add('hidden');
   if (archiveWorkspace) archiveWorkspace.classList.add('hidden');
   if (chatContainer) chatContainer.classList.add('hidden');
+  const fitnessContainerEl = document.getElementById('fitness-container');
+  if (fitnessContainerEl) fitnessContainerEl.classList.add('hidden');
 
   currentCalendarDate = new Date();
   if (currentUserId) {
