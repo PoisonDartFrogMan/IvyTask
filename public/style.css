@@ -2617,6 +2617,10 @@ body.sleeping #happy-hacking-sticker {
   font-size: 1rem;
 }
 
+.vault-lock-content .vault-lock-back-button {
+  margin-top: 10px;
+}
+
 /* Vault Sort & Filter */
 .vault-search-container select {
   padding: 10px;

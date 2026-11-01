@@ -4450,6 +4450,16 @@ if (vaultBackButton) {
   });
 }
 
+// ロック画面（パスワード入力待機中）からスタート画面へ戻るボタン
+const vaultLockBackButton = document.getElementById('vault-lock-back-startup-button');
+if (vaultLockBackButton) {
+  vaultLockBackButton.addEventListener('click', () => {
+    const pwInput = document.getElementById('vault-master-password-input');
+    if (pwInput) pwInput.value = '';
+    showStartupScreen();
+  });
+}
+
 if (vaultAddButton) {
   vaultAddButton.addEventListener('click', () => openVaultModal());
 }
