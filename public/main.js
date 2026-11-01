@@ -821,6 +821,20 @@ onAuthStateChanged(auth, async (user) => {
     if (trigger) trigger.classList.add('hidden');
   }
 
+  // Seated Fit（座ったまま運動モード）は foolfrogman@gmail.com のみ表示
+  const startFitnessBtn = document.getElementById('start-fitness-button');
+  const isFitnessAllowed = !!(user && user.email && user.email.toLowerCase() === 'foolfrogman@gmail.com');
+  if (startFitnessBtn) startFitnessBtn.classList.toggle('hidden', !isFitnessAllowed);
+  if (!isFitnessAllowed) {
+    const fitnessEl = document.getElementById('fitness-container');
+    const fitnessTimerEl = document.getElementById('fitness-timer-overlay');
+    if (fitnessEl && !fitnessEl.classList.contains('hidden')) {
+      fitnessEl.classList.add('hidden');
+      if (startupScreen) startupScreen.classList.remove('hidden');
+    }
+    if (fitnessTimerEl) fitnessTimerEl.classList.add('hidden');
+  }
+
   // マスターUID判定: ログイン確定直後に表示制御
   const startDbBtn = document.getElementById('start-database-button');
   if (user && user.uid === MASTER_UID) {
