@@ -746,7 +746,8 @@ button:hover {
 #updates-modal-backdrop,
 #recurring-task-modal-backdrop,
 #recurring-list-modal-backdrop,
-#vault-modal-backdrop {
+#vault-modal-backdrop,
+#mail-task-modal-backdrop {
   position: fixed;
   inset: 0;
   background-color: rgba(0, 0, 0, 0.5);
@@ -1403,6 +1404,7 @@ body.sleeping #label-modal-backdrop,
 body.sleeping #task-detail-modal-backdrop,
 body.sleeping #settings-modal-backdrop,
 body.sleeping #add-task-modal-backdrop,
+body.sleeping #mail-task-modal-backdrop,
 body.sleeping #updates-modal-backdrop,
 body.sleeping #happy-hacking-sticker {
   display: none !important;
@@ -6235,8 +6237,549 @@ body[data-workspace="chat"] {
 /* ボタン */
 /* AI抽出モーダル */
 /* モバイル対応 */
-@media (max-width: 640px) {
+/* ===================================================================
+   AI メールからタスク作成機能（CoralDesk Task）
+   =================================================================== */
 
-/* 関連ファイルリンクバッジ & URL入力スタイル */
+.ai-mail-task-bar {
+  margin: 0 0 12px;
+}
 
-/* 完了済み表示トグルスイッチ */
+#open-mail-task-modal-button {
+  width: 100%;
+  margin: 0;
+  padding: 11px 16px;
+  border-radius: 8px;
+  border: 1px solid #9ab9a8;
+  background: linear-gradient(135deg, #f2f8f4 0%, #e4f1ea 100%);
+  color: #2c4a39;
+  font-size: 0.95rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(44, 74, 57, 0.08);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+#open-mail-task-modal-button:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(44, 74, 57, 0.14);
+  background: linear-gradient(135deg, #e8f4ed 0%, #d8ece1 100%);
+}
+
+.ai-mail-task-badge {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #3d6b52;
+  border: 1px solid #b8d3c3;
+}
+
+.mail-task-shortcut-btn {
+  width: 100%;
+  margin: 12px 0 8px;
+  padding: 10px 14px;
+  background-color: #eef6f1;
+  color: #2f5741;
+  border: 1px dashed #8cb59e;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mail-task-shortcut-btn:hover {
+  opacity: 1;
+  background-color: #e2efe7;
+}
+
+/* モーダル本体 */
+#mail-task-modal {
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  width: 94%;
+  max-width: 660px;
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.mail-task-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border-color);
+  background-color: #fafcfb;
+  flex-shrink: 0;
+}
+
+#mail-task-modal-title {
+  margin: 0;
+  padding: 0;
+  border-bottom: none;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mail-task-modal-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.mail-task-close-icon {
+  margin: 0;
+  padding: 4px 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.mail-task-close-icon:hover {
+  opacity: 1;
+  background-color: #eceff1;
+  color: var(--text-primary);
+}
+
+.mail-task-modal-body {
+  padding: 18px 22px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mail-task-input-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mail-task-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mail-task-field-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #555;
+}
+
+#mail-task-modal input[type="text"],
+#mail-task-modal input[type="date"],
+#mail-task-modal textarea,
+#mail-task-modal select {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 0.94rem;
+  font-family: inherit;
+  background-color: #ffffff;
+  color: var(--text-primary);
+}
+
+#mail-task-modal input[type="text"]:focus,
+#mail-task-modal input[type="date"]:focus,
+#mail-task-modal textarea:focus,
+#mail-task-modal select:focus {
+  outline: 2px solid var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+#mail-task-modal input.has-error {
+  border-color: var(--danger-color);
+  outline: 2px solid rgba(229, 115, 115, 0.35);
+}
+
+.mail-task-textarea,
+.mail-task-draft-memo {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.mail-task-dropzone {
+  border: 2px dashed #b7ccc0;
+  border-radius: 8px;
+  background-color: #f8fbf9;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.mail-task-dropzone:hover,
+.mail-task-dropzone:focus-visible,
+.mail-task-dropzone.is-dragover {
+  border-color: #6ea487;
+  background-color: #eaf4ee;
+  outline: none;
+}
+
+.mail-task-dropzone-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.mail-task-dropzone-text {
+  font-size: 0.86rem;
+  color: #4f6357;
+  line-height: 1.45;
+}
+
+.mail-task-image-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mail-task-image-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: #fafafa;
+  max-width: 100%;
+}
+
+.mail-task-image-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid #e5e5e5;
+  flex-shrink: 0;
+}
+
+.mail-task-image-name {
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mail-task-image-remove {
+  margin: 0;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: #ececec;
+  color: #555;
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+.mail-task-image-remove:hover {
+  opacity: 1;
+  background-color: var(--danger-color);
+  color: #fff;
+}
+
+.mail-task-analyze-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#mail-task-modal button {
+  margin: 0;
+}
+
+.mail-task-primary-btn {
+  flex: 1;
+  background-color: var(--success-color);
+  color: #fff;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 6px;
+}
+
+.mail-task-secondary-btn {
+  background-color: #e9ecef;
+  color: #495057;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 6px;
+}
+
+.mail-task-small-btn {
+  background-color: #eef4f0;
+  color: #2f5741;
+  border: 1px solid #b8d0c2;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.mail-task-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background-color: #f0f7f3;
+  border: 1px solid #c5decf;
+  color: #2e5942;
+  font-size: 0.9rem;
+}
+
+.mail-task-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid #c5decf;
+  border-top-color: #3d7a59;
+  border-radius: 50%;
+  animation: mail-task-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes mail-task-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mail-task-error {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background-color: #fdecea;
+  border: 1px solid #f5c2c0;
+  color: #b72b26;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.mail-task-preview-section {
+  border-top: 1px solid var(--border-color);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mail-task-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mail-task-preview-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.mail-task-summary-box {
+  padding: 9px 12px;
+  border-radius: 6px;
+  background-color: #f7f9fa;
+  border-left: 3px solid var(--primary-color);
+  font-size: 0.88rem;
+  color: #444;
+  line-height: 1.45;
+}
+
+.mail-task-focalist-info {
+  padding: 9px 12px;
+  border-radius: 6px;
+  background-color: #eef6ff;
+  border: 1px solid #c6defc;
+  color: #1f538d;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.mail-task-focalist-info.is-error {
+  background-color: #fdecea;
+  border-color: #f5c2c0;
+  color: #b72b26;
+  font-weight: 600;
+}
+
+.mail-task-draft-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mail-task-draft-card {
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--primary-color);
+  border-radius: 8px;
+  padding: 14px;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: opacity 0.15s ease;
+}
+
+.mail-task-draft-card.is-unchecked {
+  opacity: 0.55;
+  background-color: #fafafa;
+}
+
+.mail-task-draft-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mail-task-draft-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.mail-task-draft-check-label input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.mail-task-draft-index {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #3a5c49;
+}
+
+.mail-task-draft-remove-btn {
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.95rem;
+}
+
+.mail-task-draft-remove-btn:hover {
+  opacity: 1;
+  background-color: #fdecea;
+  color: var(--danger-color);
+}
+
+.mail-task-draft-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mail-task-dest-field {
+  grid-column: 1 / -1;
+}
+
+.mail-task-due-reason {
+  font-size: 0.78rem;
+  color: #5d7367;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.mail-task-dest-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mail-task-dest-btn {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background-color: #f8f9fa;
+  color: #555;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mail-task-dest-btn.active {
+  background-color: var(--primary-color);
+  border-color: #88ad96;
+  color: #ffffff;
+}
+
+.mail-task-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border-color);
+  background-color: #fafcfb;
+  flex-shrink: 0;
+}
+
+.mail-task-register-btn {
+  background-color: var(--success-color);
+  color: #fff;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 6px;
+}
+
+.mail-task-register-btn:disabled,
+.mail-task-primary-btn:disabled,
+.mail-task-secondary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  #mail-task-modal {
+    width: 96%;
+    max-height: calc(100vh - 24px);
+  }
+
+  .mail-task-modal-header,
+  .mail-task-modal-body,
+  .mail-task-modal-footer {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .mail-task-draft-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mail-task-analyze-actions,
+  .mail-task-modal-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}
+

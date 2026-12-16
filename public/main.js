@@ -27,6 +27,11 @@ import {
   teardownRecurringTasks,
   updateRecurringTaskLabels
 } from './recurring-tasks.js';
+import {
+  initializeMailTask,
+  updateMailTaskLabels,
+  resetMailTaskState
+} from './mail-task.js';
 
 // ===== Firebase config & Initialize =====
 const firebaseConfig = {
@@ -53,6 +58,13 @@ setPersistence(auth, indexedDBLocalPersistence).catch(console.error);
 // マスターUID（特権ユーザー）
 const MASTER_UID = "8V7CfCrj4wSD8aZymfrf1WKZaAg1";
 initializeRecurringTasks(db);
+initializeMailTask({
+  app,
+  db,
+  getUserId: () => currentUserId,
+  getLabels: () => labels,
+  getTodayCount: () => (todayList ? todayList.children.length : 0)
+});
 
 // ===== DOM Elements =====
 const startupScreen = document.getElementById('startup-screen');
@@ -954,6 +966,7 @@ async function handleSignedIn(user) {
     updateColorPicker();
     updateSelectedLabelHint();
     updateRecurringTaskLabels(labels);
+    updateMailTaskLabels(labels);
   });
 
   await loadUserSettings(user.uid);
@@ -988,6 +1001,7 @@ function handleSignedOut(showAuthScreen = true) {
   archiveContainer.style.display = 'none';
   if (archiveWorkspace) archiveWorkspace.classList.add('hidden');
   teardownRecurringTasks();
+  resetMailTaskState();
   if (unsubscribeLabels) unsubscribeLabels();
   if (unsubscribeTasks) unsubscribeTasks();
   if (unsubscribeTasks) unsubscribeTasks();

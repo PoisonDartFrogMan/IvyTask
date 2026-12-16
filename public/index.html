@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CoralDesk</title>
   <link rel="icon" href="/CoralDesk.png">
-  <link rel="stylesheet" href="style.css?v=calendar_v3">
+  <link rel="stylesheet" href="style.css?v=mail_task_v1">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
   <link rel="stylesheet" href="memo-title.css">
   <link rel="stylesheet" href="fitness.css?v=1">
@@ -170,6 +170,13 @@
         <button id="open-recurring-list-modal-button" type="button">登録済み一覧</button>
       </div>
       <h1><img src="/CoralDesk.png" alt="CoralDesk" style="height: 32px; width: 32px; vertical-align: sub; margin-right: 8px; border-radius: 6px;">CoralDesk</h1>
+    </div>
+
+    <div class="ai-mail-task-bar">
+      <button id="open-mail-task-modal-button" type="button">
+        <span>✨ メールからタスク自動作成</span>
+        <span class="ai-mail-task-badge">コピペ・スクショ対応</span>
+      </button>
     </div>
 
     <div class="main-controls">
@@ -1366,7 +1373,69 @@
       </div>
       <div id="color-picker"></div>
       <div id="selected-label-hint" class="label-hint"></div>
+      <button id="switch-to-mail-task-button" type="button" class="mail-task-shortcut-btn">✉️ メール文章・スクショからAI自動作成</button>
       <button id="close-add-task-modal-button">閉じる</button>
+    </div>
+  </div>
+
+  <!-- 追加: メールからAIタスク作成モーダル -->
+  <div id="mail-task-modal-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="mail-task-modal-title">
+    <div id="mail-task-modal">
+      <div class="mail-task-modal-header">
+        <div>
+          <h2 id="mail-task-modal-title">✨ メールからタスク作成</h2>
+          <p class="mail-task-modal-subtitle">メール本文のコピペ、またはスクリーンショット画像からAIがタスクを抽出します</p>
+        </div>
+        <button id="mail-task-close-icon-btn" type="button" class="mail-task-close-icon" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="mail-task-modal-body">
+        <section class="mail-task-input-section">
+          <div class="mail-task-field">
+            <label for="mail-task-text-input" class="mail-task-field-label">メール文面（任意・画像のみでも可）</label>
+            <textarea id="mail-task-text-input" class="mail-task-textarea" rows="5" placeholder="メールの文章をここに貼り付けてください（Ctrl+V / Cmd+V でスクショ画像もそのまま貼り付けできます）"></textarea>
+          </div>
+
+          <div id="mail-task-dropzone" class="mail-task-dropzone" tabindex="0" role="button" aria-label="メール画像を添付">
+            <input type="file" id="mail-task-image-input" accept="image/*" multiple class="hidden">
+            <div class="mail-task-dropzone-icon">🖼️</div>
+            <div class="mail-task-dropzone-text">
+              <strong>スクショ画像をドラッグ＆ドロップ</strong>、クリックして選択、または <strong>Ctrl+V / Cmd+V</strong> で貼り付け（最大3枚）
+            </div>
+          </div>
+
+          <div id="mail-task-image-previews" class="mail-task-image-previews hidden"></div>
+
+          <div class="mail-task-analyze-actions">
+            <button id="mail-task-analyze-btn" type="button" class="mail-task-primary-btn">✨ AIでタスクを抽出</button>
+            <button id="mail-task-clear-btn" type="button" class="mail-task-secondary-btn">クリア</button>
+          </div>
+
+          <div id="mail-task-loading" class="mail-task-loading hidden">
+            <span class="mail-task-spinner" aria-hidden="true"></span>
+            <span>AIがメール内容を読み取ってタスク候補を作成しています...</span>
+          </div>
+
+          <div id="mail-task-error" class="mail-task-error hidden" role="alert"></div>
+        </section>
+
+        <section id="mail-task-preview-section" class="mail-task-preview-section hidden">
+          <div class="mail-task-preview-header">
+            <h3>抽出されたタスク候補（編集可）</h3>
+            <button id="mail-task-add-draft-btn" type="button" class="mail-task-small-btn">＋ 候補を追加</button>
+          </div>
+
+          <div id="mail-task-summary-box" class="mail-task-summary-box hidden"></div>
+          <div id="mail-task-focalist-info" class="mail-task-focalist-info hidden"></div>
+
+          <div id="mail-task-draft-list" class="mail-task-draft-list"></div>
+        </section>
+      </div>
+
+      <div class="mail-task-modal-footer">
+        <button id="mail-task-close-btn" type="button" class="mail-task-secondary-btn">閉じる</button>
+        <button id="mail-task-register-btn" type="button" class="mail-task-register-btn" disabled>選択したタスクを登録（0件）</button>
+      </div>
     </div>
   </div>
 
@@ -1427,7 +1496,7 @@
     🤫
   </button>
 
-  <script type="module" src="./main.js?v=calendar_v3"></script>
+  <script type="module" src="./main.js?v=mail_task_v1"></script>
   <script src="./fitness.js?v=1"></script>
 
 </body>
