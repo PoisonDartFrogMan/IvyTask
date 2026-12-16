@@ -31,6 +31,10 @@ import {
 } from './mail-task.js';
 import { firebaseConfig } from './firebase-config.js';
 import { getAiModel } from './ai-client.js';
+import {
+  initializeVaultExportImport,
+  resetVaultExportImportState
+} from './vault-export-import.js';
 
 // ===== Firebase config & Initialize =====
 const app = initializeApp(firebaseConfig);
@@ -990,6 +994,7 @@ function handleSignedOut(showAuthScreen = true) {
   if (archiveWorkspace) archiveWorkspace.classList.add('hidden');
   teardownRecurringTasks();
   resetMailTaskState();
+  resetVaultExportImportState();
   if (unsubscribeLabels) unsubscribeLabels();
   if (unsubscribeTasks) unsubscribeTasks();
   if (unsubscribeTasks) unsubscribeTasks();
@@ -3912,6 +3917,7 @@ function lockVault() {
   if (vaultLockScreen) vaultLockScreen.classList.remove('hidden');
   if (vaultLockButton) vaultLockButton.classList.add('hidden');
   if (vaultMasterPasswordInput) vaultMasterPasswordInput.value = '';
+  resetVaultExportImportState();
 }
 
 function unlockVault(password) {
@@ -3997,6 +4003,42 @@ function subscribeVaults(userId) {
   });
 }
 
+function getFilteredSortedVaults() {
+  const filtered = vaults.filter(v => {
+    if (vaultSearchQuery) {
+      const q = vaultSearchQuery.toLowerCase();
+      const matchesSearch = (v.title || '').toLowerCase().includes(q)
+        || (v.loginId || '').toLowerCase().includes(q);
+      if (!matchesSearch) return false;
+    }
+    if (currentVaultCategory !== 'all') {
+      if (v.category !== currentVaultCategory) return false;
+    }
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    if (currentVaultSort === 'newest') {
+      const ta = a.createdAt ? a.createdAt.toMillis() : 0;
+      const tb = b.createdAt ? b.createdAt.toMillis() : 0;
+      return tb - ta;
+    } else if (currentVaultSort === 'oldest') {
+      const ta = a.createdAt ? a.createdAt.toMillis() : 0;
+      const tb = b.createdAt ? b.createdAt.toMillis() : 0;
+      return ta - tb;
+    } else if (currentVaultSort === 'name-asc') {
+      const nameA = (a.title || '').toLowerCase();
+      const nameB = (b.title || '').toLowerCase();
+      if (nameA < nameB) return -1;
+      if (nameA > nameB) return 1;
+      return 0;
+    }
+    return 0;
+  });
+
+  return filtered;
+}
+
 async function renderVaultList() {
   if (!vaultListEl) return;
   vaultListEl.innerHTML = '';
@@ -4040,41 +4082,8 @@ async function renderVaultList() {
     });
   }
 
-  // 3. Filter
-  let filtered = vaults.filter(v => {
-    // Initial search filter
-    if (vaultSearchQuery) {
-      const q = vaultSearchQuery.toLowerCase();
-      const matchesSearch = (v.title || '').toLowerCase().includes(q)
-        || (v.loginId || '').toLowerCase().includes(q);
-      if (!matchesSearch) return false;
-    }
-    // Category filter
-    if (currentVaultCategory !== 'all') {
-      if (v.category !== currentVaultCategory) return false;
-    }
-    return true;
-  });
-
-  // 4. Sort
-  filtered.sort((a, b) => {
-    if (currentVaultSort === 'newest') {
-      const ta = a.createdAt ? a.createdAt.toMillis() : 0;
-      const tb = b.createdAt ? b.createdAt.toMillis() : 0;
-      return tb - ta;
-    } else if (currentVaultSort === 'oldest') {
-      const ta = a.createdAt ? a.createdAt.toMillis() : 0;
-      const tb = b.createdAt ? b.createdAt.toMillis() : 0;
-      return ta - tb;
-    } else if (currentVaultSort === 'name-asc') {
-      const nameA = (a.title || '').toLowerCase();
-      const nameB = (b.title || '').toLowerCase();
-      if (nameA < nameB) return -1;
-      if (nameA > nameB) return 1;
-      return 0;
-    }
-    return 0;
-  });
+  // 3 & 4. Filter & Sort
+  const filtered = getFilteredSortedVaults();
 
   if (filtered.length === 0) {
     const empty = document.createElement('li');
@@ -4577,6 +4586,18 @@ if (vaultMasterPasswordInput) {
     }
   });
 }
+
+initializeVaultExportImport({
+  db,
+  getUserId: getEffectiveUserId,
+  getVaults: () => vaults,
+  getFilteredVaults: getFilteredSortedVaults,
+  getMasterPassword: () => vaultMasterPassword,
+  isVaultLocked: () => isVaultLocked,
+  encryptPassword,
+  decryptPassword,
+  resetVaultActivity
+});
 
 if (taskBackStartupButton) {
   taskBackStartupButton.addEventListener('click', () => {

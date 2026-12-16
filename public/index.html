@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CoralDesk</title>
   <link rel="icon" href="/CoralDesk.png">
-  <link rel="stylesheet" href="style.css?v=mail_task_v1">
+  <link rel="stylesheet" href="style.css?v=vault_io_v1">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
   <link rel="stylesheet" href="memo-title.css">
   <link rel="stylesheet" href="fitness.css?v=1">
@@ -305,7 +305,9 @@
         <button id="vault-back-startup-button" class="secondary">スタートに戻る</button>
         <button id="vault-lock-button" class="secondary" title="ロックする">🔒</button>
         <button id="vault-add-button">+ 新規追加</button>
-        <button id="vault-import-share-btn" class="secondary" title="共有キーでインポート">🔑 インポート</button>
+        <button id="vault-import-share-btn" class="secondary" title="共有キーでインポート">🔑 共有キー読込</button>
+        <button id="vault-csv-import-btn" class="secondary" type="button" title="CSVから一括インポート">📥 CSVインポート</button>
+        <button id="vault-export-btn" class="secondary" type="button" title="パスワードをエクスポート">📤 エクスポート</button>
       </div>
     </div>
     <div class="vault-search-container">
@@ -414,6 +416,128 @@
           <button type="submit">保存</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Vault Export Modal -->
+  <div id="vault-export-modal-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="vault-export-modal-title">
+    <div id="vault-export-modal" class="vault-io-modal">
+      <div class="vault-io-header">
+        <div>
+          <h2 id="vault-export-modal-title">📤 パスワードをエクスポート</h2>
+          <p class="vault-io-subtitle">保存済みデータを復号してファイルとして書き出します</p>
+        </div>
+        <button id="vault-export-close-icon-btn" type="button" class="vault-io-close-icon" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="vault-io-body">
+        <div class="vault-io-warning">
+          ⚠️ 出力ファイルには<strong>平文のパスワード</strong>が含まれます。共有端末やクラウド上に放置せず、作業後は安全な場所に保管または削除してください。
+        </div>
+
+        <div class="vault-io-section">
+          <div class="vault-io-section-title">出力対象</div>
+          <label class="vault-io-radio-row">
+            <input type="radio" id="vault-export-scope-all" name="vault-export-scope" value="all" checked>
+            <span id="vault-export-scope-all-label">すべて（0件）</span>
+          </label>
+          <label class="vault-io-radio-row">
+            <input type="radio" id="vault-export-scope-filtered" name="vault-export-scope" value="filtered">
+            <span id="vault-export-scope-filtered-label">現在の絞り込み結果のみ（0件）</span>
+          </label>
+        </div>
+
+        <div class="vault-io-section">
+          <div class="vault-io-section-title">ファイル形式</div>
+          <label class="vault-io-radio-card">
+            <input type="radio" id="vault-export-format-csv" name="vault-export-format" value="csv" checked>
+            <div>
+              <div class="vault-io-radio-title">標準CSV（Excel / Vault再インポート向け）</div>
+              <div class="vault-io-radio-desc">日本語ヘッダー・UTF-8 BOM付き（サービス名 / カテゴリ / URL / ログインID / パスワード / メモ）</div>
+            </div>
+          </label>
+          <label class="vault-io-radio-card">
+            <input type="radio" id="vault-export-format-browser" name="vault-export-format" value="browser-csv">
+            <div>
+              <div class="vault-io-radio-title">ブラウザ互換CSV（Chrome / Safari / 1Password 等）</div>
+              <div class="vault-io-radio-desc">英語ヘッダー（name, url, username, password, note）で他パスワードマネージャへ移行可能</div>
+            </div>
+          </label>
+          <label class="vault-io-radio-card">
+            <input type="radio" id="vault-export-format-json" name="vault-export-format" value="json">
+            <div>
+              <div class="vault-io-radio-title">JSON（バックアップ用・全項目）</div>
+              <div class="vault-io-radio-desc">構造化されたバックアップ用JSONファイル</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="vault-io-section">
+          <label for="vault-export-master-pw" class="vault-io-section-title">本人確認（マスターパスワードを再入力）</label>
+          <div class="vault-password-wrapper">
+            <input type="password" id="vault-export-master-pw" placeholder="Master Password" autocomplete="current-password">
+            <button type="button" id="vault-export-toggle-pw" class="vault-toggle-btn" title="表示/非表示">👁️</button>
+          </div>
+        </div>
+
+        <div id="vault-export-error" class="vault-io-error hidden" role="alert"></div>
+        <div id="vault-export-progress" class="vault-io-progress hidden"></div>
+      </div>
+
+      <div class="vault-io-footer">
+        <button id="vault-export-cancel-btn" type="button" class="vault-io-secondary-btn">キャンセル</button>
+        <button id="vault-export-submit-btn" type="button" class="vault-io-primary-btn">📥 エクスポートを実行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vault CSV Import Modal -->
+  <div id="vault-csv-import-modal-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="vault-csv-modal-title">
+    <div id="vault-csv-import-modal" class="vault-io-modal vault-io-modal-wide">
+      <div class="vault-io-header">
+        <div>
+          <h2 id="vault-csv-modal-title">📥 CSVから一括インポート</h2>
+          <p class="vault-io-subtitle">CoralDesk Vault・Chrome・Safari・1Password・Bitwarden 等の CSV を暗号化して登録します</p>
+        </div>
+        <button id="vault-csv-close-icon-btn" type="button" class="vault-io-close-icon" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="vault-io-body">
+        <div id="vault-csv-dropzone" class="vault-csv-dropzone" tabindex="0" role="button" aria-label="CSVファイルを選択">
+          <input type="file" id="vault-csv-file-input" accept=".csv,text/csv" class="hidden">
+          <div class="vault-csv-dropzone-icon">📄</div>
+          <div class="vault-csv-dropzone-text">
+            <strong>CSVファイルをドラッグ＆ドロップ</strong>、またはクリックして選択してください（最大5MB）
+          </div>
+        </div>
+
+        <div id="vault-csv-file-badge" class="vault-csv-file-badge hidden"></div>
+
+        <div class="vault-csv-options-row">
+          <div class="vault-io-field">
+            <label for="vault-csv-default-category" class="vault-io-section-title">デフォルトカテゴリ（空欄行に適用・任意）</label>
+            <input type="text" id="vault-csv-default-category" list="vault-category-suggestions" placeholder="例: Chrome移行、仕事...">
+          </div>
+          <label class="vault-csv-skip-label">
+            <input type="checkbox" id="vault-csv-skip-duplicates" checked>
+            <span>既存と重複する項目をスキップする</span>
+          </label>
+        </div>
+
+        <div id="vault-csv-error" class="vault-io-error hidden" role="alert"></div>
+
+        <div id="vault-csv-preview-section" class="vault-csv-preview-section hidden">
+          <div id="vault-csv-summary" class="vault-csv-summary"></div>
+          <div id="vault-csv-preview-list" class="vault-csv-preview-list"></div>
+        </div>
+
+        <div id="vault-csv-progress" class="vault-io-progress hidden"></div>
+      </div>
+
+      <div class="vault-io-footer">
+        <button id="vault-csv-cancel-btn" type="button" class="vault-io-secondary-btn">キャンセル</button>
+        <button id="vault-csv-import-submit-btn" type="button" class="vault-io-primary-btn" disabled>選択した項目をインポート（0件）</button>
+      </div>
     </div>
   </div>
 
@@ -1496,7 +1620,7 @@
     🤫
   </button>
 
-  <script type="module" src="./main.js?v=mail_task_v1"></script>
+  <script type="module" src="./main.js?v=vault_io_v1"></script>
   <script src="./fitness.js?v=1"></script>
 
 </body>

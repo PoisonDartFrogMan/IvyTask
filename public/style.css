@@ -747,6 +747,8 @@ button:hover {
 #recurring-task-modal-backdrop,
 #recurring-list-modal-backdrop,
 #vault-modal-backdrop,
+#vault-export-modal-backdrop,
+#vault-csv-import-modal-backdrop,
 #mail-task-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1405,6 +1407,8 @@ body.sleeping #task-detail-modal-backdrop,
 body.sleeping #settings-modal-backdrop,
 body.sleeping #add-task-modal-backdrop,
 body.sleeping #mail-task-modal-backdrop,
+body.sleeping #vault-export-modal-backdrop,
+body.sleeping #vault-csv-import-modal-backdrop,
 body.sleeping #updates-modal-backdrop,
 body.sleeping #happy-hacking-sticker {
   display: none !important;
@@ -2279,7 +2283,12 @@ body.sleeping #happy-hacking-sticker {
 
 .vault-header-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.vault-header-actions button {
+  margin: 0;
 }
 
 .vault-header-actions .secondary {
@@ -6782,4 +6791,432 @@ body[data-workspace="chat"] {
     align-items: stretch;
   }
 }
+
+/* ===================================================================
+   Vault エクスポート & CSVインポート モーダル
+   =================================================================== */
+
+.vault-io-modal {
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-top: 5px solid #7c4dff;
+  border-radius: 10px;
+  width: 94%;
+  max-width: 540px;
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.vault-io-modal-wide {
+  max-width: 640px;
+}
+
+.vault-io-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border-color);
+  background-color: #faf9ff;
+  flex-shrink: 0;
+}
+
+.vault-io-header h2 {
+  margin: 0;
+  padding: 0;
+  border-bottom: none;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.vault-io-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.vault-io-close-icon {
+  margin: 0;
+  padding: 4px 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 1.1rem;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.vault-io-close-icon:hover {
+  opacity: 1;
+  background-color: #ede7f6;
+  color: var(--text-primary);
+}
+
+.vault-io-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vault-io-warning {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background-color: #fff8e1;
+  border: 1px solid #ffe082;
+  color: #6d4c00;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.vault-io-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vault-io-section-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #444;
+}
+
+.vault-io-radio-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.vault-io-radio-row input[type="radio"] {
+  margin: 0;
+  accent-color: #7c4dff;
+}
+
+.vault-io-radio-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.vault-io-radio-card:hover {
+  border-color: #b39ddb;
+  background-color: #faf8ff;
+}
+
+.vault-io-radio-card input[type="radio"] {
+  margin: 3px 0 0;
+  accent-color: #7c4dff;
+  flex-shrink: 0;
+}
+
+.vault-io-radio-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.vault-io-radio-desc {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.vault-io-modal input[type="text"],
+.vault-io-modal input[type="password"] {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 0.94rem;
+  font-family: inherit;
+  background-color: #ffffff;
+  color: var(--text-primary);
+}
+
+.vault-io-modal input[type="text"]:focus,
+.vault-io-modal input[type="password"]:focus {
+  outline: 2px solid #b39ddb;
+  border-color: #7c4dff;
+}
+
+.vault-io-modal .vault-password-wrapper input[type="password"],
+.vault-io-modal .vault-password-wrapper input[type="text"] {
+  padding-right: 40px;
+}
+
+.vault-io-modal button {
+  margin: 0;
+}
+
+.vault-io-error {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background-color: #fdecea;
+  border: 1px solid #f5c2c0;
+  color: #b72b26;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.vault-io-progress {
+  padding: 9px 12px;
+  border-radius: 6px;
+  background-color: #f3efff;
+  border: 1px solid #d1c4e9;
+  color: #4a23b5;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.vault-io-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-color);
+  background-color: #faf9ff;
+  flex-shrink: 0;
+}
+
+.vault-io-primary-btn {
+  background-color: #7c4dff;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 6px;
+}
+
+.vault-io-secondary-btn {
+  background-color: #e9ecef;
+  color: #495057;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 6px;
+}
+
+.vault-io-primary-btn:disabled,
+.vault-io-secondary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* CSV Import specific */
+.vault-csv-dropzone {
+  border: 2px dashed #c4b5fd;
+  border-radius: 8px;
+  background-color: #faf8ff;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.vault-csv-dropzone:hover,
+.vault-csv-dropzone:focus-visible,
+.vault-csv-dropzone.is-dragover {
+  border-color: #7c4dff;
+  background-color: #f1ecff;
+  outline: none;
+}
+
+.vault-csv-dropzone-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.vault-csv-dropzone-text {
+  font-size: 0.86rem;
+  color: #4b3d75;
+  line-height: 1.45;
+}
+
+.vault-csv-file-badge {
+  padding: 7px 11px;
+  border-radius: 6px;
+  background-color: #f3efff;
+  border: 1px solid #d1c4e9;
+  color: #4a23b5;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.vault-csv-options-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vault-io-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vault-csv-skip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.vault-csv-skip-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #7c4dff;
+}
+
+.vault-csv-preview-section {
+  border-top: 1px solid var(--border-color);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vault-csv-summary {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #444;
+}
+
+.vault-csv-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.vault-csv-preview-row {
+  border: 1px solid var(--border-color);
+  border-left: 3px solid #7c4dff;
+  border-radius: 6px;
+  padding: 8px 10px;
+  background-color: #ffffff;
+  transition: opacity 0.15s ease;
+}
+
+.vault-csv-preview-row.is-unchecked {
+  opacity: 0.55;
+  background-color: #fafafa;
+}
+
+.vault-csv-row-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.vault-csv-row-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: #7c4dff;
+  flex-shrink: 0;
+}
+
+.vault-csv-row-body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vault-csv-row-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vault-csv-row-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.vault-csv-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.vault-csv-badge-cat {
+  background-color: #ede7f6;
+  color: #4a23b5;
+}
+
+.vault-csv-badge-dup {
+  background-color: #fff3e0;
+  color: #b45309;
+  border: 1px solid #ffd599;
+}
+
+.vault-csv-row-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.vault-csv-pw-status.has-pw {
+  color: #2e7d32;
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .vault-io-modal {
+    width: 96%;
+    max-height: calc(100vh - 24px);
+  }
+
+  .vault-io-header,
+  .vault-io-body,
+  .vault-io-footer {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .vault-io-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}
+
 
