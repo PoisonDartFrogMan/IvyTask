@@ -1,8 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  initializeAppCheck, ReCaptchaEnterpriseProvider
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
-import {
   getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, signOut, setPersistence, indexedDBLocalPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -21,9 +18,6 @@ import {
   getFunctions, httpsCallable
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 import {
-  getVertexAI, getGenerativeModel
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-vertexai-preview.js";
-import {
   initializeRecurringTasks,
   setRecurringTaskUser,
   refreshTodayRecurringTasks,
@@ -35,26 +29,11 @@ import {
   updateMailTaskLabels,
   resetMailTaskState
 } from './mail-task.js';
+import { firebaseConfig } from './firebase-config.js';
+import { getAiModel } from './ai-client.js';
 
 // ===== Firebase config & Initialize =====
-const firebaseConfig = {
-  apiKey: "AIzaSyBeI8s103OiXXOpRpYc5WBwkJK1lFSzLwM",
-  authDomain: "ivy-league-app-95a5d.firebaseapp.com",
-  projectId: "ivy-league-app-95a5d",
-  storageBucket: "ivy-league-app-95a5d.firebasestorage.app",
-  messagingSenderId: "470602099850",
-  appId: "1:470602099850:web:1ac19841730eb053341173",
-  measurementId: "G-BE4QS8RP2G"
-};
-
 const app = initializeApp(firebaseConfig);
-if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-  self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-}
-initializeAppCheck(app, {
-  provider: new ReCaptchaEnterpriseProvider('6Lc48kguAAAAADIwitx-l39fC2FoxmfzktDfweHQ'),
-  isTokenAutoRefreshEnabled: true
-});
 const auth = getAuth(app);
 const db = initializeFirestore(app, {
   experimentalAutoDetectLongPolling: true,
@@ -69,7 +48,6 @@ setPersistence(auth, indexedDBLocalPersistence).catch(console.error);
 const MASTER_UID = "8V7CfCrj4wSD8aZymfrf1WKZaAg1";
 initializeRecurringTasks(db);
 initializeMailTask({
-  app,
   db,
   getUserId: () => currentUserId,
   getLabels: () => labels,
@@ -9491,17 +9469,11 @@ function initGemikoChat() {
   if (isGemikoInitialized) return;
 
   try {
-    // Vertex AI の初期化
-    const vertexAI = getVertexAI(app, { location: "global" });
-    
     // システム指示の設定
     const systemInstruction = "日本の20代の明るくて元気な女性、フランクな口調、ユーザーをマスターと呼ぶ、AI感を出しすぎず親しみやすいパートナーとして振る舞う";
-    
-    // モデルの初期化（廃止された1.5の代わりに2.5-flashを使用）
-    const model = getGenerativeModel(vertexAI, {
-      model: "gemini-3.5-flash-lite",
-      systemInstruction: systemInstruction
-    });
+
+    // Firebase AI Logic (13.4.0 / AgentPlatformBackend global) でモデル取得
+    const model = getAiModel({ systemInstruction });
 
     // 履歴保持型チャットセッションの開始
     gemikoChatSession = model.startChat({ history: [] });
@@ -9577,7 +9549,7 @@ function initGemikoChat() {
       });
     }
     
-    console.log("Gemiko (Gemini 2.5 Flash) initialized successfully.");
+    console.log("Gemiko (Firebase AI Logic / gemini-3.5-flash-lite) initialized successfully.");
   } catch (err) {
     console.error("Gemiko初期化エラー:", err);
   }

@@ -1,10 +1,12 @@
 // <<< 変更点: キャッシュのバージョンを更新 >>>
-const CACHE_NAME = 'ivy-task-cache-v27';
+const CACHE_NAME = 'ivy-task-cache-v28';
 const urlsToCache = [
   '/',
   '/index.html',
   '/style.css',
   '/main.js',
+  '/firebase-config.js',
+  '/ai-client.js',
   '/icon-192.png',
   '/icon-512.png',
   '/trash-icon.png',

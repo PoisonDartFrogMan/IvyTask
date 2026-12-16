@@ -5,10 +5,7 @@ import {
   Timestamp,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {
-  getVertexAI,
-  getGenerativeModel
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-vertexai-preview.js";
+import { getAiModel } from "./ai-client.js";
 import {
   buildMailTaskPrompt,
   parseMailTaskResponse,
@@ -21,9 +18,7 @@ const DIRECT_INLINE_BYTES = 2 * 1024 * 1024; // 2MB threshold before resize
 const MAX_IMAGE_EDGE = 2000;
 const FOCALIST_MAX = 6;
 
-let appInstance = null;
 let dbInstance = null;
-let vertexAIInstance = null;
 let getUserIdFn = () => null;
 let getLabelsFn = () => [];
 let getTodayCountFn = () => 0;
@@ -371,10 +366,6 @@ async function handleAnalyze() {
   setLoadingState(true);
 
   try {
-    if (!vertexAIInstance) {
-      vertexAIInstance = getVertexAI(appInstance, { location: "global" });
-    }
-
     const labels = getAvailableLabels();
     const prompt = buildMailTaskPrompt({
       mailText,
@@ -390,10 +381,8 @@ async function handleAnalyze() {
 
     let result;
     try {
-      const model = getGenerativeModel(vertexAIInstance, {
-        model: "gemini-3.5-flash-lite",
+      const model = getAiModel({
         generationConfig: {
-          temperature: 0.2,
           responseMimeType: "application/json"
         }
       });
@@ -402,12 +391,7 @@ async function handleAnalyze() {
       if (!isUnsupportedConfigError(primaryErr)) {
         throw primaryErr;
       }
-      const fallbackModel = getGenerativeModel(vertexAIInstance, {
-        model: "gemini-3.5-flash-lite",
-        generationConfig: {
-          temperature: 0.2
-        }
-      });
+      const fallbackModel = getAiModel();
       result = await fallbackModel.generateContent(contentParts);
     }
 
@@ -908,14 +892,12 @@ function setupEventListeners() {
 /**
  * Initialize the Email-to-Task module.
  * @param {object} config
- * @param {import("firebase/app").FirebaseApp} config.app
  * @param {import("firebase/firestore").Firestore} config.db
  * @param {() => string | null} config.getUserId
  * @param {() => Array<{id: string, name: string, color?: string}>} config.getLabels
  * @param {() => number} config.getTodayCount
  */
-export function initializeMailTask({ app, db, getUserId, getLabels, getTodayCount }) {
-  appInstance = app;
+export function initializeMailTask({ db, getUserId, getLabels, getTodayCount }) {
   dbInstance = db;
   getUserIdFn = typeof getUserId === "function" ? getUserId : () => null;
   getLabelsFn = typeof getLabels === "function" ? getLabels : () => [];
