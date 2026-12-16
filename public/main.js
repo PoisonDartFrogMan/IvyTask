@@ -9499,7 +9499,7 @@ function initGemikoChat() {
     
     // モデルの初期化（廃止された1.5の代わりに2.5-flashを使用）
     const model = getGenerativeModel(vertexAI, {
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       systemInstruction: systemInstruction
     });
 

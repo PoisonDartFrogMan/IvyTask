@@ -391,7 +391,7 @@ async function handleAnalyze() {
     let result;
     try {
       const model = getGenerativeModel(vertexAIInstance, {
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         generationConfig: {
           temperature: 0.2,
           responseMimeType: "application/json"
@@ -403,7 +403,7 @@ async function handleAnalyze() {
         throw primaryErr;
       }
       const fallbackModel = getGenerativeModel(vertexAIInstance, {
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
         generationConfig: {
           temperature: 0.2
         }
