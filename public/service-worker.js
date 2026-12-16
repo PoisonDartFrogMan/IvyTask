@@ -1,5 +1,5 @@
 // <<< 変更点: キャッシュのバージョンを更新 >>>
-const CACHE_NAME = 'ivy-task-cache-v26';
+const CACHE_NAME = 'ivy-task-cache-v27';
 const urlsToCache = [
   '/',
   '/index.html',

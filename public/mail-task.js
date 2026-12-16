@@ -372,7 +372,7 @@ async function handleAnalyze() {
 
   try {
     if (!vertexAIInstance) {
-      vertexAIInstance = getVertexAI(appInstance);
+      vertexAIInstance = getVertexAI(appInstance, { location: "global" });
     }
 
     const labels = getAvailableLabels();

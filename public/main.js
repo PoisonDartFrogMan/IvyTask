@@ -9492,7 +9492,7 @@ function initGemikoChat() {
 
   try {
     // Vertex AI の初期化
-    const vertexAI = getVertexAI(app);
+    const vertexAI = getVertexAI(app, { location: "global" });
     
     // システム指示の設定
     const systemInstruction = "日本の20代の明るくて元気な女性、フランクな口調、ユーザーをマスターと呼ぶ、AI感を出しすぎず親しみやすいパートナーとして振る舞う";
